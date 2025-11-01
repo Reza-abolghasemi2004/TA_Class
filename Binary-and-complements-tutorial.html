@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>راهنمای کامل: مباحث باینری — تبدیل، 1's، 2's، و Sign-Magnitude</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#7dd3fc;--muted:#93c5fd;--glass:rgba(255,255,255,0.04)}
+    *{box-sizing:border-box;font-family: "Vazirmatn", system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;}
+    html,body{height:100%;background:linear-gradient(180deg,#071029 0%, #07172a 60%);color:#e6eef8;margin:0;padding:28px}
+    .container{max-width:1100px;margin:0 auto}
+    header{display:flex;gap:18px;align-items:center;margin-bottom:18px}
+    h1{font-size:20px;margin:0;color:var(--accent)}
+    p.lead{margin:0;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:18px;margin-top:18px}
+    .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6);border:1px solid var(--glass)}
+    .section-title{font-weight:700;margin:6px 0 12px;color:#dbeafe}
+    label{display:block;font-size:13px;color:#9fb8d9;margin-bottom:6px}
+    input[type=text], select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:#061322;color:#e6eef8}
+    .row{display:flex;gap:10px}
+    .row > *{flex:1}
+    button{background:var(--accent);border:none;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+    pre{background:#051025;padding:12px;border-radius:8px;overflow:auto;color:#d1eeff}
+    .explain{background:linear-gradient(180deg, rgba(125,211,252,0.04), transparent);padding:12px;border-radius:8px;color:#cfeffd}
+    .small{font-size:13px;color:#9fb8d9}
+    .badge{display:inline-block;padding:6px 8px;border-radius:999px;background:rgba(125,211,252,0.08);color:var(--accent);font-weight:700}
+    .result{font-family:monospace;padding:10px;border-radius:8px;background:#041226;margin-top:8px}
+    footer{margin-top:18px;color:#9fb8d9;font-size:13px}
+    ul{padding-left:18px}
+    .steps{margin-top:10px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>آموزش تبدیل عدد — باینری، دسیمال، هگز، 1's و 2's Complement و Sign‑Magnitude</h1>
+        <p class="lead">مثال‌های گام‌به‌گام + تبدیل کنندهٔ تعاملی — مناسب برای مبتدیان</p>
+      </div>
+      <div style="margin-left:auto;text-align:right">
+        <span class="badge">توضیحات کامل و مثال‌های حل‌شده</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main class="card">
+        <section>
+          <h2 class="section-title">۱ — مفاهیم اولیه (مربع کوچک)</h2>
+          <div class="explain small">
+            <strong>نمایش‌ها:</strong>
+            <ul>
+              <li><strong>دسیمال (Decimal)</strong>: سیستم پایهٔ 10 — اعداد معمولی که روزمره می‌بینیم.</li>
+              <li><strong>باینری (Binary)</strong>: سیستم پایهٔ 2 — فقط بیت‌های 0 و 1. مثلا 13 دسیمال = 1101 باینری.</li>
+              <li><strong>هگزادسیمال (Hex)</strong>: سیستم پایهٔ 16 — ارقام 0–9 و A–F. مثلا 255 دسیمال = FF هگز.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section style="margin-top:14px">
+          <h2 class="section-title">۲ — تبدیل‌های پایه‌ای (مثال گام‌به‌گام)</h2>
+          <p class="small">در این بخش به‌صورت گام‌به‌گام نشان می‌دهیم چگونه دسیمال → باینری، باینری → دسیمال و باینری → هگز را انجام دهیم.</p>
+
+          <h3 style="margin-top:8px">مثال: تبدیل 45 دسیمال به باینری</h3>
+          <div class="explain small steps">
+            <ol>
+              <li>45 ÷ 2 = 22 باقی‌مانده 1 (LSB)</li>
+              <li>22 ÷ 2 = 11 باقی‌مانده 0</li>
+              <li>11 ÷ 2 = 5 باقی‌مانده 1</li>
+              <li>5 ÷ 2 = 2 باقی‌مانده 1</li>
+              <li>2 ÷ 2 = 1 باقی‌مانده 0</li>
+              <li>1 ÷ 2 = 0 باقی‌مانده 1 (MSB)</li>
+            </ol>
+            <div class="small">خواندن از بالا به پایین: <strong>101101</strong>. بنابراین 45₁₀ = 101101₂</div>
+          </div>
+
+          <h3 style="margin-top:10px">مثال: تبدیل 101101₂ به هگز</h3>
+          <div class="explain small steps">
+            <ol>
+              <li>گروه‌بندی از راست به چپ در بلوک‌های 4: 10 1101 → برای پر کردن، از سمت چپ 0010 1101</li>
+              <li>0010 = 2 ، 1101 = D → نتیجه: <strong>2D₁₆</strong></li>
+            </ol>
+            <div class="small">پس 45₁₀ = 101101₂ = 2D₁₆</div>
+          </div>
+        </section>
+
+        <section style="margin-top:14px">
+          <h2 class="section-title">۳ — Complement‌ها و Sign‑Magnitude (تعاریف)</h2>
+          <div class="explain small">
+            <ul>
+              <li><strong>1's complement (مکمل یک):</strong> همهٔ بیت‌ها را معکوس کنید (0→1 و 1→0). برای نمایش اعداد منفی در این روش، عدد را باینری مثبت گرفته، سپس بیت‌ها را معکوس کنید.</li>
+              <li><strong>2's complement (مکمل دو):</strong> از 1's complement یک واحد اضافه کنید: یعنی 1's complement + 1. این روش پرکاربردترین نمایش اعداد صحیحِ مجهت است چون جمع و تفریق مستقیم دارد.</li>
+              <li><strong>Sign‑Magnitude (علامت و قدر):</strong> بیت بالاترین وزن (MSB) به عنوان بیت علامت استفاده می‌شود (0 = مثبت، 1 = منفی). بقیهٔ بیت‌ها قدر مطلق عدد را نشان می‌دهند. این روش ضعف‌هایی دارد (دو صفر: +0 و −0).</li>
+            </ul>
+          </div>
+
+          <h3 style="margin-top:10px">مثال ساده: نشان دادن −13 در 8 بیت</h3>
+          <div class="explain small steps">
+            <ol>
+              <li>نمایش مثبت 13 در 8 بیت: 00001101</li>
+              <li>1's complement: 11110010</li>
+              <li>2's complement: 11110010 + 1 = 11110011</li>
+              <li>Sign‑Magnitude: بیت علامت 1 + قدر 00001101 → 10001101</li>
+            </ol>
+            <div class="small">پس در 8 بیت: 1's: <strong>11110010</strong>, 2's: <strong>11110011</strong>, sign‑mag: <strong>10001101</strong></div>
+          </div>
+
+          <h3 style="margin-top:10px">چرا 2's complement بهتر است؟</h3>
+          <div class="explain small">دو دلیل اصلی: ۱) با 2's complement جمع و تفریق ساده می‌شود (همان سخت‌افزار جمعی که برای اعداد مثبت است کار می‌کند)، ۲) تنها یک صفر دارد (00000000)، بنابراین پردازش ساده‌تر است.</div>
+        </section>
+
+        <section style="margin-top:14px">
+          <h2 class="section-title">۴ — نکات و تله‌های رایج</h2>
+          <ul class="small">
+            <li>هنگام تبدیل منفی‌ها به 2's complement، همیشه ابتدا مقدار مطلق را در باینری بنویسید، سپس 1's و بعد +1.</li>
+            <li>تعداد بیت‌ها را مشخص کنید (مثلاً 8 یا 16 بیت). نتایج بسته به پهنای بیت متفاوت خواهند بود.</li>
+            <li>در sign‑magnitude، دو صفر (+0 و −0) وجود دارد؛ در 2's complement فقط یک صفر وجود دارد.</li>
+          </ul>
+        </section>
+
+      </main>
+
+      <aside class="card">
+        <h3 class="section-title">ابزار تعاملی — تبدیل و نمایش مراحل</h3>
+        <label>عدد (میتواند منفی باشد):</label>
+        <input id="numInput" type="text" value="-13" />
+        <label style="margin-top:8px">قالب خروجی (عرض بیت):</label>
+        <select id="bitsSelect">
+          <option value="8">8 بیت</option>
+          <option value="16">16 بیت</option>
+          <option value="32">32 بیت</option>
+        </select>
+        <div style="height:10px"></div>
+        <button id="convertBtn">تبدیل کن و مراحل را نشان بده</button>
+
+        <div id="resultsArea" class="result" style="margin-top:12px">نتایج اینجا نمایش داده می‌شود</div>
+
+        <h4 style="margin-top:12px" class="small">این ابزار چه‌کار می‌کند؟</h4>
+        <p class="small">به‌صورت خودکار عدد را به باینری، هگز و نمایش‌های 1's و 2's و sign‑magnitude تبدیل کرده و مراحل را نشان می‌دهد.</p>
+
+      </aside>
+    </div>
+
+    <footer>
+      <div class="small">می‌توانید این قالب را عینا ذخیره کنید (فایل .html) و در مرورگر باز کنید. اگر می‌خواهید من مثال‌های بیشتری اضافه کنم (تمرین‌ها، جدول حقایق، یا نسخهٔ تعاملی بیشتر) بگو تا اضافه کنم.</div>
+    </footer>
+  </div>
+
+  <script>
+    // helper functions
+    function toBinaryUnsigned(n, bits) {
+      let num = BigInt(n);
+      if (num < 0n) num = (1n << BigInt(bits)) + num; // wrap for negative via two's complement representation
+      let s = num.toString(2);
+      if (s.length > bits) {
+        // overflow — retain lower bits
+        s = s.slice(s.length - bits);
+      }
+      return s.padStart(bits, '0');
+    }
+
+    function decToBinarySteps(n, bits) {
+      // provide steps for positive numbers
+      let abs = Math.abs(Number(n));
+      if (!Number.isFinite(abs)) return ['عدد نامعتبر'];
+      const steps = [];
+      let q = abs;
+      if (q === 0) steps.push('0 ÷ 2 = 0 باقی‌مانده 0');
+      while (q > 0) {
+        const r = q % 2;
+        steps.push(`${q} ÷ 2 = ${Math.floor(q/2)} باقی‌مانده ${r}`);
+        q = Math.floor(q/2);
+      }
+      steps.push('خواندن باقی‌مانده‌ها از پایین به بالا → باینری');
+      return steps.reverse();
+    }
+
+    function onesComplement(bin) {
+      return bin.split('').map(b => b === '0' ? '1' : '0').join('');
+    }
+
+    function addBinary(bin, add) {
+      const max = Math.max(bin.length, add.length);
+      let a = bin.padStart(max,'0');
+      let b = add.padStart(max,'0');
+      let carry = 0;
+      let res = '';
+      for (let i = max-1; i>=0; i--) {
+        const sum = Number(a[i]) + Number(b[i]) + carry;
+        res = String(sum % 2) + res;
+        carry = sum > 1 ? 1 : 0;
+      }
+      if (carry) res = '1' + res;
+      // trim to length if overflow
+      return res.slice(-max);
+    }
+
+    function toHexFromBin(bin) {
+      const padded = bin.padStart(Math.ceil(bin.length/4)*4,'0');
+      let out = '';
+      for (let i=0;i<padded.length;i+=4){
+        const nib = padded.slice(i,i+4);
+        out += parseInt(nib,2).toString(16).toUpperCase();
+      }
+      return out.replace(/^0+(?=.)/,'');
+    }
+
+    document.getElementById('convertBtn').addEventListener('click', ()=>{
+      const raw = document.getElementById('numInput').value.trim();
+      const bits = parseInt(document.getElementById('bitsSelect').value,10);
+      if (raw === '') return alert('لطفا یک عدد وارد کنید');
+
+      // parse integer (support hex prefix 0x, binary 0b)
+      let n;
+      try {
+        if (/^0b[01]+$/i.test(raw)) n = BigInt(parseInt(raw.slice(2),2));
+        else if (/^0x[0-9a-f]+$/i.test(raw)) n = BigInt(parseInt(raw.slice(2),16));
+        else n = BigInt(parseInt(raw,10));
+      } catch(e){ alert('عدد نامعتبر'); return; }
+
+      // bounds check for display
+      const min = -(1n << BigInt(bits-1));
+      const max = (1n << BigInt(bits-1)) - 1n;
+
+      const unsignedBin = toBinaryUnsigned(n, bits);
+      const signedValueFromTwos = (function(){
+        // interpret unsignedBin as two's complement signed
+        const msb = unsignedBin[0];
+        if (msb === '0') return BigInt('0b' + unsignedBin);
+        // negative
+        const inv = onesComplement(unsignedBin);
+        // add 1
+        const added = addBinary(inv, '1'.padStart(unsignedBin.length,'0'));
+        // parse
+        const val = BigInt('0b' + added);
+        return -val;
+      })();
+
+      // prepare outputs and steps
+      const decimalSigned = (function(){
+        // if original n was parsed as BigInt decimal, show it; else show signed interpretation
+        return n <= max && n >= min ? n.toString() : signedValueFromTwos.toString();
+      })();
+
+      const hex = toHexFromBin(unsignedBin) || '0';
+      const ones = onesComplement(unsignedBin);
+      // twos from positive magnitude: if n negative, compute two's complement of abs
+      let twos;
+      if (n < 0n) {
+        const absBin = toBinaryUnsigned(-n, bits);
+        twos = addBinary(onesComplement(absBin), '1'.padStart(bits,'0'));
+      } else {
+        // for positive, twos complement is same as unsigned
+        twos = unsignedBin;
+      }
+
+      // sign-magnitude
+      let signMag;
+      if (n < 0n) {
+        const absBin = toBinaryUnsigned(-n, bits);
+        signMag = '1' + absBin.slice(1);
+      } else {
+        signMag = '0' + unsignedBin.slice(1);
+      }
+
+      // steps for showing negative conversion (example -13)
+      let stepsHtml = '';
+      if (n < 0n) {
+        const abs = BigInt(-n).toString();
+        const decSteps = decToBinarySteps(Number(BigInt(-n)), bits).map(s=>`<div>${s}</div>`).join('');
+        stepsHtml = `
+          <div style="margin-top:8px" class="small">
+            <div><strong>گام‌ها برای نمایش ${n} در ${bits} بیت:</strong></div>
+            <div style="margin-top:6px">۱) مقدار مطلق: ${abs}</div>
+            <div style="margin-top:6px">۲) باینری مقدار مطلق (${bits} بیت): ${toBinaryUnsigned(-n,bits)}</div>
+            <div style="margin-top:6px">۳) 1's complement: ${onesComplement(toBinaryUnsigned(-n,bits))}</div>
+            <div style="margin-top:6px">۴) 2's complement = 1's + 1: ${addBinary(onesComplement(toBinaryUnsigned(-n,bits)), '1'.padStart(bits,'0'))}</div>
+            <div style="margin-top:6px">۵) sign‑magnitude: بیت علامت = 1 + قدر مطلق: ${'1' + toBinaryUnsigned(-n,bits).slice(1)}</div>
+          </div>
+        `;
+      } else {
+        const decSteps = decToBinarySteps(Number(n), bits).map(s=>`<div>${s}</div>`).join('');
+        stepsHtml = `
+          <div style="margin-top:8px" class="small">
+            <div><strong>گام‌ها برای نمایش ${n} در ${bits} بیت (مقدار مثبت):</strong></div>
+            <div style="margin-top:6px">${decSteps}</div>
+          </div>
+        `;
+      }
+
+      // final results HTML
+      const results = `
+        <div><strong>باینری (${bits} بیت):</strong> <code>${unsignedBin}</code></div>
+        <div style="margin-top:6px"><strong>دهدهی (تفسیر signed):</strong> <code>${decimalSigned}</code></div>
+        <div style="margin-top:6px"><strong>هگز:</strong> <code>0x${hex}</code></div>
+        <div style="margin-top:6px"><strong>1's complement:</strong> <code>${ones}</code></div>
+        <div style="margin-top:6px"><strong>2's complement:</strong> <code>${twos}</code></div>
+        <div style="margin-top:6px"><strong>Sign‑Magnitude:</strong> <code>${signMag}</code></div>
+        ${stepsHtml}
+      `;
+
+      document.getElementById('resultsArea').innerHTML = results;
+    });
+
+    // auto-run once on load
+    document.getElementById('convertBtn').click();
+  </script>
+</body>
+</html>
